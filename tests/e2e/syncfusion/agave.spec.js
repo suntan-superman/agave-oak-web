@@ -49,6 +49,9 @@ test('Agave public availability Scheduler renders and navigates events and venue
   await expect(dateRange).not.toHaveText(initialRange);
   await scheduler.getByRole('button', { name: 'Previous' }).click();
   await expect(dateRange).toHaveText(initialRange);
+  await scheduler.getByRole('button', { name: 'Today' }).click();
+  await expect.poll(() => scheduler.evaluate(element => element.ej2_instances[0].selectedDate.toDateString()))
+    .toBe(await page.evaluate(() => new Date().toDateString()));
   await scheduler.getByRole('button', { name: 'Month' }).click();
   await expect(scheduler.locator('.e-month-view')).toBeVisible();
   await scheduler.getByRole('button', { name: 'Agenda' }).click();
@@ -66,6 +69,8 @@ test('Agave event request DatePicker and TimePicker bind selected values and val
   await page.getByRole('button', { name: 'Request Private Event' }).click();
   const dialog = page.getByRole('dialog', { name: 'Request private event' });
   await expect(dialog.getByRole('heading', { name: 'Tell us about your event' })).toBeVisible();
+  const submit = dialog.getByRole('button', { name: 'Submit Event Request' });
+  await expect(submit).toBeDisabled();
   const requestedDate = dialog.getByPlaceholder('Choose event date');
   await requestedDate.click();
   const popup = page.locator('.e-datepicker.e-popup.e-popup-open');
@@ -86,7 +91,6 @@ test('Agave event request DatePicker and TimePicker bind selected values and val
   await dialog.getByLabel('Event type').selectOption({ label: 'Wedding' });
   await dialog.getByLabel('Venue area').selectOption('agave_room');
   await dialog.getByLabel(/Estimated guest count/).fill('24');
-  const submit = dialog.getByRole('button', { name: 'Submit Event Request' });
   await expect(submit).toBeEnabled();
   await submit.click();
   await expect(page.getByText('Your event request has been received.')).toBeVisible();
